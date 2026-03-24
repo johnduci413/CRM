@@ -1,0 +1,138 @@
+{% load humanize %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Receipt - Order #{{ order.order_number }}</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { font-family: 'Segoe UI', Arial, sans-serif; color: #333; padding: 40px; max-width: 800px; margin: 0 auto; }
+        .header { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 30px; border-bottom: 3px solid #2563eb; padding-bottom: 20px; }
+        .company-name { font-size: 24px; font-weight: bold; color: #2563eb; }
+        .receipt-title { font-size: 28px; color: #666; text-align: right; }
+        .order-number { font-size: 16px; color: #999; }
+        .info-section { display: flex; justify-content: space-between; margin-bottom: 30px; }
+        .info-box { width: 48%; }
+        .info-box h4 { color: #2563eb; margin-bottom: 8px; font-size: 14px; text-transform: uppercase; }
+        .info-box p { margin: 3px 0; font-size: 14px; }
+        table { width: 100%; border-collapse: collapse; margin-bottom: 20px; }
+        th { background: #f8f9fa; padding: 10px; text-align: left; font-size: 13px; text-transform: uppercase; color: #666; border-bottom: 2px solid #dee2e6; }
+        td { padding: 10px; border-bottom: 1px solid #eee; font-size: 14px; }
+        .text-right { text-align: right; }
+        .totals { margin-left: auto; width: 300px; }
+        .totals tr td { padding: 5px 10px; }
+        .totals .grand-total { font-size: 18px; font-weight: bold; color: #2563eb; border-top: 2px solid #2563eb; }
+        .footer { margin-top: 40px; text-align: center; color: #999; font-size: 12px; border-top: 1px solid #eee; padding-top: 20px; }
+        .status-badge { display: inline-block; padding: 3px 10px; border-radius: 4px; font-size: 12px; font-weight: bold; background: #e8f5e9; color: #2e7d32; }
+        @media print { body { padding: 20px; } .no-print { display: none; } }
+    </style>
+</head>
+<body>
+    <div class="no-print" style="margin-bottom: 20px;">
+        <button onclick="window.print()" style="padding: 10px 20px; background: #2563eb; color: white; border: none; border-radius: 5px; cursor: pointer; font-size: 14px;">Print Receipt</button>
+        <button onclick="window.close()" style="padding: 10px 20px; background: #6c757d; color: white; border: none; border-radius: 5px; cursor: pointer; font-size: 14px; margin-left: 10px;">Close</button>
+    </div>
+
+    <div class="header">
+        <div>
+            <div class="company-name">Enterprise CRM</div>
+            <p style="color: #666;">Sales Receipt</p>
+        </div>
+        <div style="text-align: right;">
+            <div class="receipt-title">RECEIPT</div>
+            <div class="order-number">#{{ order.order_number }}</div>
+            <div class="status-badge">{{ order.get_status_display }}</div>
+        </div>
+    </div>
+
+    <div class="info-section">
+        <div class="info-box">
+            <h4>Bill To</h4>
+            <p><strong>{{ order.customer.company_name }}</strong></p>
+            <p>{{ order.customer.contact_full_name }}</p>
+            <p>{{ order.customer.email }}</p>
+            <p>{{ order.customer.phone }}</p>
+            {% if order.customer.full_address %}<p>{{ order.customer.full_address }}</p>{% endif %}
+        </div>
+        <div class="info-box">
+            <h4>Order Info</h4>
+            <p><strong>Order Date:</strong> {{ order.order_date|date:"F d, Y" }}</p>
+            <p><strong>Sales Rep:</strong> {{ order.sales_rep.get_full_name|default:"-" }}</p>
+            <p><strong>Payment:</strong> {{ order.get_payment_status_display }}</p>
+            {% if order.shipping_method %}<p><strong>Shipping:</strong> {{ order.shipping_method }}</p>{% endif %}
+            {% if order.tracking_number %}<p><strong>Tracking:</strong> {{ order.tracking_number }}</p>{% endif %}
+        </div>
+    </div>
+
+    {% if order.shipping_address %}
+    <div style="margin-bottom: 20px;">
+        <h4 style="color: #2563eb; font-size: 14px; text-transform: uppercase; margin-bottom: 5px;">Ship To</h4>
+        <p style="font-size: 14px;">{{ order.shipping_address }}</p>
+    </div>
+    {% endif %}
+
+    <table>
+        <thead>
+            <tr>
+                <th>Item</th>
+                <th>Description</th>
+                <th class="text-right">Qty</th>
+                <th class="text-right">Unit Price</th>
+                <th class="text-right">Discount</th>
+                <th class="text-right">Amount</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for item in order.items.all %}
+            <tr>
+                <td>{{ item.product.name }}</td>
+                <td>{{ item.description }}</td>
+                <td class="text-right">{{ item.quantity }}</td>
+                <td class="text-right">${{ item.unit_price|floatformat:2|intcomma }}</td>
+                <td class="text-right">{{ item.discount_percent|floatformat:1 }}%</td>
+                <td class="text-right">${{ item.line_total|floatformat:2|intcomma }}</td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+
+    <table class="totals">
+        <tr>
+            <td>Subtotal:</td>
+            <td class="text-right">${{ order.subtotal|floatformat:2|intcomma }}</td>
+        </tr>
+        <tr>
+            <td>Tax ({{ order.tax_rate }}%):</td>
+            <td class="text-right">${{ order.tax_amount|floatformat:2|intcomma }}</td>
+        </tr>
+        {% if order.shipping_cost %}
+        <tr>
+            <td>Shipping:</td>
+            <td class="text-right">${{ order.shipping_cost|floatformat:2|intcomma }}</td>
+        </tr>
+        {% endif %}
+        {% if order.discount_amount %}
+        <tr>
+            <td>Discount:</td>
+            <td class="text-right" style="color: #dc3545;">-${{ order.discount_amount|floatformat:2|intcomma }}</td>
+        </tr>
+        {% endif %}
+        <tr class="grand-total">
+            <td>TOTAL:</td>
+            <td class="text-right">${{ order.total_amount|floatformat:2|intcomma }}</td>
+        </tr>
+    </table>
+
+    {% if order.notes %}
+    <div style="margin-top: 20px; padding: 15px; background: #f8f9fa; border-radius: 5px;">
+        <h4 style="font-size: 14px; margin-bottom: 5px;">Notes</h4>
+        <p style="font-size: 13px;">{{ order.notes }}</p>
+    </div>
+    {% endif %}
+
+    <div class="footer">
+        <p>Thank you for your business!</p>
+        <p>Enterprise CRM &middot; Generated {{ "now"|date:"F d, Y" }}</p>
+    </div>
+</body>
+</html>

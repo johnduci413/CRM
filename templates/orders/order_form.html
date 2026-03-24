@@ -1,0 +1,131 @@
+{% extends "base.html" %}
+
+{% block title %}{{ title }}{% endblock %}
+{% block page_header %}<h5 class="mb-0">{{ title }}</h5>{% endblock %}
+
+{% block content %}
+<form method="post">
+    {% csrf_token %}
+    <div class="row">
+        <div class="col-lg-9">
+            <div class="card detail-card">
+                <div class="card-header">Order Details</div>
+                <div class="card-body">
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label">Customer <span class="text-danger">*</span></label>
+                            {{ form.customer }}
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label">Sales Rep</label>
+                            {{ form.sales_rep }}
+                        </div>
+                        <div class="col-md-4 mb-3">
+                            <label class="form-label">Status</label>
+                            {{ form.status }}
+                        </div>
+                        <div class="col-md-4 mb-3">
+                            <label class="form-label">Payment Status</label>
+                            {{ form.payment_status }}
+                        </div>
+                        <div class="col-md-4 mb-3">
+                            <label class="form-label">Tax Rate (%)</label>
+                            {{ form.tax_rate }}
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Order Items -->
+            <div class="card detail-card">
+                <div class="card-header d-flex justify-content-between align-items-center">
+                    <span>Order Items</span>
+                    <button type="button" class="btn btn-sm btn-success" id="add-item"><i class="bi bi-plus"></i> Add Item</button>
+                </div>
+                <div class="card-body">
+                    {{ formset.management_form }}
+                    <div id="formset-container">
+                        {% for item_form in formset %}
+                        <div class="formset-row border-bottom pb-3 mb-3">
+                            {% if item_form.instance.pk %}{{ item_form.DELETE }}{% endif %}
+                            <div class="row">
+                                <div class="col-md-3 mb-2">
+                                    <label class="form-label small">Product</label>
+                                    {{ item_form.product }}
+                                </div>
+                                <div class="col-md-3 mb-2">
+                                    <label class="form-label small">Description</label>
+                                    {{ item_form.description }}
+                                </div>
+                                <div class="col-md-2 mb-2">
+                                    <label class="form-label small">Quantity</label>
+                                    {{ item_form.quantity }}
+                                </div>
+                                <div class="col-md-2 mb-2">
+                                    <label class="form-label small">Unit Price</label>
+                                    {{ item_form.unit_price }}
+                                </div>
+                                <div class="col-md-2 mb-2">
+                                    <label class="form-label small">Discount %</label>
+                                    {{ item_form.discount_percent }}
+                                </div>
+                            </div>
+                            {% if item_form.id %}{{ item_form.id }}{% endif %}
+                        </div>
+                        {% endfor %}
+                    </div>
+                </div>
+            </div>
+
+            <!-- Shipping & Notes -->
+            <div class="card detail-card">
+                <div class="card-header">Shipping & Notes</div>
+                <div class="card-body">
+                    <div class="row">
+                        <div class="col-md-4 mb-3">
+                            <label class="form-label">Discount Amount</label>
+                            {{ form.discount_amount }}
+                        </div>
+                        <div class="col-md-4 mb-3">
+                            <label class="form-label">Shipping Cost</label>
+                            {{ form.shipping_cost }}
+                        </div>
+                        <div class="col-md-4 mb-3">
+                            <label class="form-label">Shipping Method</label>
+                            {{ form.shipping_method }}
+                        </div>
+                        <div class="col-md-12 mb-3">
+                            <label class="form-label">Shipping Address</label>
+                            {{ form.shipping_address }}
+                        </div>
+                        <div class="col-md-4 mb-3">
+                            <label class="form-label">Tracking Number</label>
+                            {{ form.tracking_number }}
+                        </div>
+                        <div class="col-md-4 mb-3">
+                            <label class="form-label">Shipped Date</label>
+                            {{ form.shipped_date }}
+                        </div>
+                        <div class="col-md-4 mb-3">
+                            <label class="form-label">Delivered Date</label>
+                            {{ form.delivered_date }}
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label">Customer Notes</label>
+                            {{ form.notes }}
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label">Internal Notes</label>
+                            {{ form.internal_notes }}
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="d-flex gap-2 mb-4">
+        <button type="submit" class="btn btn-primary btn-lg"><i class="bi bi-check-lg"></i> Save Order</button>
+        <a href="{% url 'orders:order_list' %}" class="btn btn-outline-secondary btn-lg">Cancel</a>
+    </div>
+</form>
+{% endblock %}

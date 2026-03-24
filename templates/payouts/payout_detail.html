@@ -1,0 +1,103 @@
+{% extends "base.html" %}
+{% load humanize %}
+
+{% block title %}Payout: {{ payout.sales_rep.get_full_name }}{% endblock %}
+{% block page_header %}<h5 class="mb-0">Payout Details</h5>{% endblock %}
+
+{% block content %}
+<div class="action-bar">
+    <div>
+        <h4>{{ payout.sales_rep.get_full_name }}</h4>
+        <span class="badge badge-{{ payout.status }}">{{ payout.get_status_display }}</span>
+    </div>
+    <div class="d-flex gap-2">
+        {% if payout.status == "pending" %}
+        <form method="post" action="{% url 'payouts:payout_approve' payout.pk %}">
+            {% csrf_token %}
+            <button type="submit" class="btn btn-success"><i class="bi bi-check-circle"></i> Approve</button>
+        </form>
+        {% endif %}
+        <a href="{% url 'payouts:payout_edit' payout.pk %}" class="btn btn-outline-primary"><i class="bi bi-pencil"></i> Edit</a>
+    </div>
+</div>
+
+<div class="row">
+    <div class="col-lg-8">
+        <div class="card detail-card">
+            <div class="card-header">Commission Details</div>
+            <div class="card-body">
+                <div class="row">
+                    <div class="col-md-6 mb-3">
+                        <label class="text-muted small">Period</label>
+                        <p class="mb-0">{{ payout.period_start|date:"M d, Y" }} - {{ payout.period_end|date:"M d, Y" }}</p>
+                    </div>
+                    <div class="col-md-6 mb-3">
+                        <label class="text-muted small">Period Type</label>
+                        <p class="mb-0">{{ payout.get_period_type_display }}</p>
+                    </div>
+                    <div class="col-md-4 mb-3">
+                        <label class="text-muted small">Total Sales</label>
+                        <p class="mb-0 fs-5">${{ payout.total_sales|floatformat:2|intcomma }}</p>
+                    </div>
+                    <div class="col-md-4 mb-3">
+                        <label class="text-muted small">Orders</label>
+                        <p class="mb-0 fs-5">{{ payout.orders_count }}</p>
+                    </div>
+                    <div class="col-md-4 mb-3">
+                        <label class="text-muted small">Commission Rate</label>
+                        <p class="mb-0 fs-5">{{ payout.commission_rate }}%</p>
+                    </div>
+                </div>
+                <hr>
+                <div class="row">
+                    <div class="col-md-3">
+                        <label class="text-muted small">Commission</label>
+                        <p class="mb-0 fw-bold">${{ payout.commission_amount|floatformat:2|intcomma }}</p>
+                    </div>
+                    <div class="col-md-3">
+                        <label class="text-muted small">Bonus</label>
+                        <p class="mb-0 fw-bold text-success">+${{ payout.bonus_amount|floatformat:2|intcomma }}</p>
+                    </div>
+                    <div class="col-md-3">
+                        <label class="text-muted small">Deductions</label>
+                        <p class="mb-0 fw-bold text-danger">-${{ payout.deductions|floatformat:2|intcomma }}</p>
+                    </div>
+                    <div class="col-md-3">
+                        <label class="text-muted small">Total Payout</label>
+                        <p class="mb-0 fs-4 fw-bold text-primary">${{ payout.total_payout|floatformat:2|intcomma }}</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+        {% if payout.notes %}
+        <div class="card detail-card">
+            <div class="card-header">Notes</div>
+            <div class="card-body">{{ payout.notes|linebreaks }}</div>
+        </div>
+        {% endif %}
+    </div>
+    <div class="col-lg-4">
+        <div class="card detail-card">
+            <div class="card-header">Payment Info</div>
+            <div class="card-body">
+                <div class="mb-3">
+                    <label class="text-muted small">Payment Method</label>
+                    <p class="mb-0">{{ payout.payment_method|default:"-" }}</p>
+                </div>
+                <div class="mb-3">
+                    <label class="text-muted small">Reference</label>
+                    <p class="mb-0">{{ payout.payment_reference|default:"-" }}</p>
+                </div>
+                <div class="mb-3">
+                    <label class="text-muted small">Paid Date</label>
+                    <p class="mb-0">{{ payout.paid_date|date:"M d, Y"|default:"Not paid" }}</p>
+                </div>
+                <div class="mb-3">
+                    <label class="text-muted small">Approved By</label>
+                    <p class="mb-0">{{ payout.approved_by.get_full_name|default:"Not approved" }}</p>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

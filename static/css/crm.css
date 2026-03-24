@@ -1,0 +1,188 @@
+/* Enterprise CRM Styles */
+
+:root {
+    --sidebar-width: 250px;
+    --sidebar-collapsed: 0px;
+}
+
+/* Sidebar */
+.sidebar {
+    width: var(--sidebar-width);
+    min-height: 100vh;
+    position: fixed;
+    top: 0;
+    left: 0;
+    z-index: 1000;
+    transition: transform 0.3s ease;
+    overflow-y: auto;
+}
+
+.sidebar.collapsed {
+    transform: translateX(calc(-1 * var(--sidebar-width)));
+}
+
+.sidebar .nav-link {
+    padding: 0.5rem 1rem;
+    border-radius: 0.375rem;
+    margin: 1px 0;
+    font-size: 0.9rem;
+}
+
+.sidebar .nav-link:hover {
+    background-color: rgba(255, 255, 255, 0.1);
+}
+
+.sidebar .nav-link i {
+    width: 1.5rem;
+    text-align: center;
+    margin-right: 0.5rem;
+}
+
+/* Main content */
+.main-content {
+    margin-left: var(--sidebar-width);
+    min-height: 100vh;
+    background-color: #f8f9fa;
+    transition: margin-left 0.3s ease;
+}
+
+.sidebar.collapsed + .main-content {
+    margin-left: 0;
+}
+
+/* Dashboard cards */
+.stat-card {
+    border: none;
+    border-radius: 0.75rem;
+    box-shadow: 0 0.125rem 0.25rem rgba(0, 0, 0, 0.075);
+    transition: transform 0.2s, box-shadow 0.2s;
+}
+
+.stat-card:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 0.5rem 1rem rgba(0, 0, 0, 0.1);
+}
+
+.stat-card .stat-icon {
+    width: 60px;
+    height: 60px;
+    border-radius: 0.75rem;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.5rem;
+}
+
+/* Tables */
+.table-hover tbody tr {
+    cursor: pointer;
+    transition: background-color 0.15s;
+}
+
+/* Status badges */
+.badge-new { background-color: #0d6efd; }
+.badge-contacted { background-color: #6f42c1; }
+.badge-qualified { background-color: #0dcaf0; color: #000; }
+.badge-proposal { background-color: #ffc107; color: #000; }
+.badge-negotiation { background-color: #fd7e14; }
+.badge-won { background-color: #198754; }
+.badge-lost { background-color: #dc3545; }
+
+.badge-pending { background-color: #ffc107; color: #000; }
+.badge-confirmed { background-color: #0dcaf0; color: #000; }
+.badge-processing { background-color: #6f42c1; }
+.badge-shipped { background-color: #0d6efd; }
+.badge-delivered { background-color: #198754; }
+.badge-completed { background-color: #198754; }
+.badge-cancelled { background-color: #6c757d; }
+.badge-refunded { background-color: #dc3545; }
+
+.badge-active { background-color: #198754; }
+.badge-inactive { background-color: #6c757d; }
+.badge-suspended { background-color: #dc3545; }
+
+.badge-unpaid { background-color: #dc3545; }
+.badge-partial { background-color: #ffc107; color: #000; }
+.badge-paid { background-color: #198754; }
+.badge-approved { background-color: #0d6efd; }
+.badge-rejected { background-color: #dc3545; }
+
+.badge-low { background-color: #0dcaf0; color: #000; }
+.badge-medium { background-color: #ffc107; color: #000; }
+.badge-high { background-color: #fd7e14; }
+.badge-urgent { background-color: #dc3545; }
+
+/* Login page */
+.login-container {
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: linear-gradient(135deg, #1a1c2e 0%, #2d3561 100%);
+}
+
+.login-card {
+    width: 100%;
+    max-width: 420px;
+    border: none;
+    border-radius: 1rem;
+    box-shadow: 0 1rem 3rem rgba(0, 0, 0, 0.3);
+}
+
+/* Print styles for receipts */
+@media print {
+    .sidebar, .navbar, .no-print {
+        display: none !important;
+    }
+    .main-content {
+        margin-left: 0 !important;
+    }
+    .receipt-container {
+        box-shadow: none !important;
+        border: 1px solid #ddd !important;
+    }
+}
+
+/* Filter bar */
+.filter-bar {
+    background-color: #fff;
+    border-radius: 0.5rem;
+    padding: 1rem;
+    margin-bottom: 1.5rem;
+    box-shadow: 0 0.125rem 0.25rem rgba(0, 0, 0, 0.075);
+}
+
+/* Action buttons row */
+.action-bar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 1.5rem;
+}
+
+/* Card for detail views */
+.detail-card {
+    border: none;
+    border-radius: 0.75rem;
+    box-shadow: 0 0.125rem 0.25rem rgba(0, 0, 0, 0.075);
+    margin-bottom: 1.5rem;
+}
+
+.detail-card .card-header {
+    background-color: #f8f9fa;
+    border-bottom: 1px solid #e9ecef;
+    font-weight: 600;
+}
+
+/* Responsive */
+@media (max-width: 768px) {
+    .sidebar {
+        transform: translateX(calc(-1 * var(--sidebar-width)));
+    }
+    .sidebar.show {
+        transform: translateX(0);
+    }
+    .main-content {
+        margin-left: 0;
+    }
+}

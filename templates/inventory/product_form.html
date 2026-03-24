@@ -1,0 +1,88 @@
+{% extends "base.html" %}
+
+{% block title %}{{ title }}{% endblock %}
+{% block page_header %}<h5 class="mb-0">{{ title }}</h5>{% endblock %}
+
+{% block content %}
+<div class="row">
+    <div class="col-lg-9">
+        <div class="card detail-card">
+            <div class="card-body">
+                <form method="post" enctype="multipart/form-data">
+                    {% csrf_token %}
+                    <div class="row">
+                        <div class="col-md-4 mb-3">
+                            <label class="form-label">SKU <span class="text-danger">*</span></label>
+                            {{ form.sku }}
+                        </div>
+                        <div class="col-md-8 mb-3">
+                            <label class="form-label">Product Name <span class="text-danger">*</span></label>
+                            {{ form.name }}
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label">Category</label>
+                            {{ form.category }}
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label">Unit of Measure</label>
+                            {{ form.unit_of_measure }}
+                        </div>
+                        <div class="col-12 mb-3">
+                            <label class="form-label">Description</label>
+                            {{ form.description }}
+                        </div>
+                    </div>
+                    <hr>
+                    <h6 class="text-muted mb-3">Pricing</h6>
+                    <div class="row">
+                        <div class="col-md-4 mb-3">
+                            <label class="form-label">Unit Price <span class="text-danger">*</span></label>
+                            {{ form.unit_price }}
+                        </div>
+                        <div class="col-md-4 mb-3">
+                            <label class="form-label">Cost Price</label>
+                            {{ form.cost_price }}
+                        </div>
+                        <div class="col-md-4 mb-3">
+                            <label class="form-label">Weight</label>
+                            {{ form.weight }}
+                        </div>
+                    </div>
+                    <hr>
+                    <h6 class="text-muted mb-3">Inventory</h6>
+                    <div class="row">
+                        <div class="col-md-4 mb-3">
+                            <label class="form-label">Quantity in Stock</label>
+                            {{ form.quantity_in_stock }}
+                        </div>
+                        <div class="col-md-4 mb-3">
+                            <label class="form-label">Reorder Level</label>
+                            {{ form.reorder_level }}
+                        </div>
+                        <div class="col-md-4 mb-3">
+                            <label class="form-label">Reorder Quantity</label>
+                            {{ form.reorder_quantity }}
+                        </div>
+                    </div>
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label">Product Image</label>
+                            {{ form.image }}
+                        </div>
+                        <div class="col-md-6 mb-3 d-flex align-items-end">
+                            <div class="form-check">
+                                {{ form.is_active }}
+                                <label class="form-check-label">Active Product</label>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="d-flex gap-2">
+                        <button type="submit" class="btn btn-primary"><i class="bi bi-check-lg"></i> Save Product</button>
+                        <a href="{% url 'inventory:product_list' %}" class="btn btn-outline-secondary">Cancel</a>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
