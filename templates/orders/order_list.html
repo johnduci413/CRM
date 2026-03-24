@@ -1,0 +1,73 @@
+{% extends "base.html" %}
+{% load humanize %}
+
+{% block title %}Orders{% endblock %}
+{% block page_header %}<h5 class="mb-0">Orders</h5>{% endblock %}
+
+{% block content %}
+<div class="action-bar">
+    <h4>Order Management</h4>
+    <a href="{% url 'orders:order_create' %}" class="btn btn-primary"><i class="bi bi-plus-lg"></i> New Order</a>
+</div>
+
+<div class="filter-bar">
+    <form method="get" class="row g-2 align-items-end">
+        <div class="col-md-2">
+            <label class="form-label small">Status</label>
+            {{ filter_form.status }}
+        </div>
+        <div class="col-md-2">
+            <label class="form-label small">Payment</label>
+            {{ filter_form.payment_status }}
+        </div>
+        <div class="col-md-2">
+            <label class="form-label small">From Date</label>
+            {{ filter_form.date_from }}
+        </div>
+        <div class="col-md-2">
+            <label class="form-label small">To Date</label>
+            {{ filter_form.date_to }}
+        </div>
+        <div class="col-md-2">
+            <label class="form-label small">Search</label>
+            {{ filter_form.search }}
+        </div>
+        <div class="col-md-2">
+            <button type="submit" class="btn btn-primary w-100"><i class="bi bi-search"></i> Filter</button>
+        </div>
+    </form>
+</div>
+
+<div class="card detail-card">
+    <div class="card-body p-0">
+        <table class="table table-hover mb-0">
+            <thead class="table-light">
+                <tr>
+                    <th>Order #</th>
+                    <th>Customer</th>
+                    <th>Date</th>
+                    <th>Status</th>
+                    <th>Payment</th>
+                    <th>Sales Rep</th>
+                    <th>Total</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for order in orders %}
+                <tr data-href="{% url 'orders:order_detail' order.pk %}" style="cursor: pointer;">
+                    <td><strong>#{{ order.order_number }}</strong></td>
+                    <td>{{ order.customer.company_name }}</td>
+                    <td>{{ order.order_date|date:"M d, Y" }}</td>
+                    <td><span class="badge badge-{{ order.status }}">{{ order.get_status_display }}</span></td>
+                    <td><span class="badge badge-{{ order.payment_status }}">{{ order.get_payment_status_display }}</span></td>
+                    <td>{{ order.sales_rep.get_full_name|default:"-" }}</td>
+                    <td class="fw-bold">${{ order.total_amount|floatformat:2|intcomma }}</td>
+                </tr>
+                {% empty %}
+                <tr><td colspan="7" class="text-center text-muted py-4">No orders found</td></tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}

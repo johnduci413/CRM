@@ -1,0 +1,78 @@
+{% extends "base.html" %}
+{% load humanize %}
+
+{% block title %}Payouts{% endblock %}
+{% block page_header %}<h5 class="mb-0">Payouts & Commissions</h5>{% endblock %}
+
+{% block content %}
+<div class="action-bar">
+    <div>
+        <h4>Payouts</h4>
+        <small class="text-muted">
+            Pending: <strong class="text-warning">${{ total_pending|floatformat:0|intcomma }}</strong> |
+            Paid: <strong class="text-success">${{ total_paid|floatformat:0|intcomma }}</strong>
+        </small>
+    </div>
+    <div class="d-flex gap-2">
+        <a href="{% url 'payouts:generate_payouts' %}" class="btn btn-outline-success"><i class="bi bi-calculator"></i> Generate Payouts</a>
+        <a href="{% url 'payouts:payout_create' %}" class="btn btn-primary"><i class="bi bi-plus-lg"></i> New Payout</a>
+    </div>
+</div>
+
+<div class="filter-bar">
+    <form method="get" class="row g-2 align-items-end">
+        <div class="col-md-3">
+            <label class="form-label small">Status</label>
+            {{ filter_form.status }}
+        </div>
+        <div class="col-md-3">
+            <label class="form-label small">Period</label>
+            {{ filter_form.period }}
+        </div>
+        <div class="col-md-4">
+            <label class="form-label small">Search</label>
+            {{ filter_form.search }}
+        </div>
+        <div class="col-md-2">
+            <button type="submit" class="btn btn-primary w-100"><i class="bi bi-search"></i> Filter</button>
+        </div>
+    </form>
+</div>
+
+<div class="card detail-card">
+    <div class="card-body p-0">
+        <table class="table table-hover mb-0">
+            <thead class="table-light">
+                <tr>
+                    <th>Sales Rep</th>
+                    <th>Period</th>
+                    <th>Total Sales</th>
+                    <th>Commission</th>
+                    <th>Bonus</th>
+                    <th>Total Payout</th>
+                    <th>Status</th>
+                    <th>Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for payout in payouts %}
+                <tr>
+                    <td><strong>{{ payout.sales_rep.get_full_name }}</strong></td>
+                    <td>{{ payout.period_start|date:"M d" }} - {{ payout.period_end|date:"M d, Y" }}</td>
+                    <td>${{ payout.total_sales|floatformat:2|intcomma }}</td>
+                    <td>${{ payout.commission_amount|floatformat:2|intcomma }} <small class="text-muted">({{ payout.commission_rate }}%)</small></td>
+                    <td>${{ payout.bonus_amount|floatformat:2|intcomma }}</td>
+                    <td class="fw-bold">${{ payout.total_payout|floatformat:2|intcomma }}</td>
+                    <td><span class="badge badge-{{ payout.status }}">{{ payout.get_status_display }}</span></td>
+                    <td>
+                        <a href="{% url 'payouts:payout_detail' payout.pk %}" class="btn btn-sm btn-outline-primary"><i class="bi bi-eye"></i></a>
+                    </td>
+                </tr>
+                {% empty %}
+                <tr><td colspan="8" class="text-center text-muted py-4">No payouts found</td></tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}

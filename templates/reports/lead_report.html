@@ -1,0 +1,101 @@
+{% extends "base.html" %}
+{% load humanize %}
+
+{% block title %}Lead Report{% endblock %}
+{% block page_header %}<h5 class="mb-0">Lead Report</h5>{% endblock %}
+
+{% block content %}
+<div class="action-bar">
+    <h4>Lead Report</h4>
+    <div class="d-flex gap-2">
+        <a href="?days=7" class="btn btn-sm {% if days == 7 %}btn-primary{% else %}btn-outline-primary{% endif %}">7 Days</a>
+        <a href="?days=30" class="btn btn-sm {% if days == 30 %}btn-primary{% else %}btn-outline-primary{% endif %}">30 Days</a>
+        <a href="?days=90" class="btn btn-sm {% if days == 90 %}btn-primary{% else %}btn-outline-primary{% endif %}">90 Days</a>
+    </div>
+</div>
+
+<div class="row g-4 mb-4">
+    <div class="col-md-4">
+        <div class="card stat-card">
+            <div class="card-body text-center">
+                <h3>{{ total_leads }}</h3>
+                <small class="text-muted">Total Leads</small>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="card stat-card">
+            <div class="card-body text-center">
+                <h3 class="text-success">{{ conversion_rate|floatformat:1 }}%</h3>
+                <small class="text-muted">Conversion Rate</small>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="card stat-card">
+            <div class="card-body text-center">
+                <h3>{{ leads_by_status|length }}</h3>
+                <small class="text-muted">Active Stages</small>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row g-4">
+    <div class="col-lg-4">
+        <div class="card detail-card">
+            <div class="card-header">By Status</div>
+            <div class="card-body p-0">
+                <table class="table mb-0">
+                    <tbody>
+                        {% for item in leads_by_status %}
+                        <tr>
+                            <td><span class="badge badge-{{ item.status }}">{{ item.status|title }}</span></td>
+                            <td class="text-end fw-bold">{{ item.count }}</td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+    <div class="col-lg-4">
+        <div class="card detail-card">
+            <div class="card-header">By Source</div>
+            <div class="card-body p-0">
+                <table class="table mb-0">
+                    <tbody>
+                        {% for item in leads_by_source %}
+                        <tr>
+                            <td>{{ item.source|title }}</td>
+                            <td class="text-end fw-bold">{{ item.count }}</td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+    <div class="col-lg-4">
+        <div class="card detail-card">
+            <div class="card-header">By Sales Rep</div>
+            <div class="card-body p-0">
+                <table class="table mb-0">
+                    <thead class="table-light">
+                        <tr><th>Rep</th><th>Leads</th><th>Won</th></tr>
+                    </thead>
+                    <tbody>
+                        {% for rep in leads_by_rep %}
+                        <tr>
+                            <td>{{ rep.get_full_name|default:rep.username }}</td>
+                            <td>{{ rep.rep_leads }}</td>
+                            <td class="text-success fw-bold">{{ rep.rep_won }}</td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

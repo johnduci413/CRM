@@ -1,0 +1,25 @@
+{% extends "base.html" %}
+
+{% block title %}Convert Lead{% endblock %}
+{% block page_header %}<h5 class="mb-0">Convert Lead to Customer</h5>{% endblock %}
+
+{% block content %}
+<div class="row">
+    <div class="col-lg-6">
+        <div class="card detail-card border-success">
+            <div class="card-header bg-success text-white">Convert Lead to Customer</div>
+            <div class="card-body">
+                <p>Convert <strong>{{ lead.company_name }}</strong> ({{ lead.contact_full_name }}) to a customer?</p>
+                <p class="text-muted">This will create a new customer record with the lead's information and mark this lead as "Won".</p>
+                <form method="post">
+                    {% csrf_token %}
+                    <div class="d-flex gap-2">
+                        <button type="submit" class="btn btn-success"><i class="bi bi-arrow-right-circle"></i> Convert to Customer</button>
+                        <a href="{% url 'leads:lead_detail' lead.pk %}" class="btn btn-outline-secondary">Cancel</a>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
